@@ -1,9 +1,10 @@
 /*
- * Original for 随手口袋工具 (GPL-3.0). 图片适配层：选择/压缩/保存，纯本地、不上传。
- * MP-WEIXIN 用 wx.compressImage；H5 用 canvas 重绘导出 JPEG。
+ * Original for 随手口袋工具 (GPL-3.0). 图片适配层：选择/压缩/格式转换/保存，纯本地、不上传。
+ * MP-WEIXIN：compressImage / OffscreenCanvas+canvasToTempFilePath；H5：canvas 重绘导出。
  */
 
 import { targetSize } from '@/core/image/compress'
+import { canvasExportSize, normalizeFormat, type ImageFormat } from '@/core/image/format'
 
 export interface ChosenImage {
   path: string
@@ -17,6 +18,14 @@ export interface CompressedImage {
   size: number
   width: number
   height: number
+}
+
+export interface ConvertedImage {
+  path: string
+  size: number
+  width: number
+  height: number
+  format: ImageFormat
 }
 
 export function chooseImage(): Promise<ChosenImage> {
@@ -78,6 +87,71 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   })
 }
 // #endif
+
+export async function convertImageFormat(
+  src: string,
+  opts: {
+    format: string
+    quality?: number
+    background?: string
+    width: number
+    height: number
+  },
+): Promise<ConvertedImage> {
+  const format = normalizeFormat(opts.format)
+  const quality = opts.quality ?? 0.9
+  const background = opts.background ?? '#ffffff'
+  const { width, height } = canvasExportSize(opts.width, opts.height)
+
+  // #ifdef MP-WEIXIN
+  const canvas = wx.createOffscreenCanvas({ type: '2d', width, height })
+  const ctx = canvas.getContext('2d')
+  const image = canvas.createImage()
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve()
+    image.onerror = (e: unknown) => reject(e)
+    image.src = src
+  })
+  if (format === 'jpg') {
+    ctx.fillStyle = background
+    ctx.fillRect(0, 0, width, height)
+  }
+  else {
+    ctx.clearRect(0, 0, width, height)
+  }
+  ctx.drawImage(image, 0, 0, width, height)
+  const { tempFilePath } = await wx.canvasToTempFilePath({
+    canvas,
+    fileType: format,
+    quality,
+    destWidth: width,
+    destHeight: height,
+  })
+  const info = await uni.getFileInfo({ filePath: tempFilePath })
+  return { path: tempFilePath, size: (info as any).size ?? 0, width, height, format }
+  // #endif
+
+  // #ifndef MP-WEIXIN
+  const img = await loadImage(src)
+  const el = document.createElement('canvas')
+  el.width = width
+  el.height = height
+  const h5ctx = el.getContext('2d')!
+  if (format === 'jpg') {
+    h5ctx.fillStyle = background
+    h5ctx.fillRect(0, 0, width, height)
+  }
+  else {
+    h5ctx.clearRect(0, 0, width, height)
+  }
+  h5ctx.drawImage(img, 0, 0, width, height)
+  const mime = format === 'jpg' ? 'image/jpeg' : 'image/png'
+  const dataUrl = format === 'jpg' ? el.toDataURL(mime, quality) : el.toDataURL(mime)
+  const prefix = `data:${mime};base64,`
+  const size = Math.round((dataUrl.length - prefix.length) * 3 / 4)
+  return { path: dataUrl, size, width, height, format }
+  // #endif
+}
 
 export function saveImage(filePath: string): Promise<void> {
   return new Promise((resolve, reject) => {

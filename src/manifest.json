@@ -15,6 +15,9 @@
     },
     "usingComponents": true,
     "lazyCodeLoading": "requiredComponents",
+    "optimization": {
+      "subPackages": true
+    },
     "darkmode": true,
     "__usePrivacyCheck__": true
   },

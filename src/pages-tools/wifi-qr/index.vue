@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
-import { onLoad, onReady } from '@dcloudio/uni-app'
+import { onLoad, onReady, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { createQrMatrix } from '@/core/qr/matrix'
 import { EAPMethods, EAPPhase2Methods, getQrCodeText, type EAPMethod, type EAPPhase2Method, type WifiEncryption } from '@/core/qr/wifi'
 import { useQrCanvas } from '@/composables/use-qr-canvas'
 import { useHistoryStore } from '@/stores/history'
 import { useDebounceFn } from '@/composables/use-debounce'
 import { usePremiumQuota } from '@/composables/use-premium-quota'
-import { useToolShare } from '@/composables/use-tool-share'
+import { toolShareConfig } from '@/composables/share-config'
 
 const TOOL_ID = 'wifi-qr'
-useToolShare(TOOL_ID)
+const share = toolShareConfig(TOOL_ID)
+onShareAppMessage(share.message)
+onShareTimeline(share.timeline)
 const history = useHistoryStore()
 const instance = getCurrentInstance()
 const { drawPreview, exportPng, saveToAlbum } = useQrCanvas()

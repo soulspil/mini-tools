@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { formatBytes, savingsPercent, targetSize } from '@/core/image/compress'
 import { chooseImage, compressImage, saveWithRetry, type ChosenImage, type CompressedImage } from '@/adapters/image'
+import { checkImageSafe } from '@/adapters/sec-check'
 import { useHistoryStore } from '@/stores/history'
 import { useDebounceFn } from '@/composables/use-debounce'
-import { useToolShare } from '@/composables/use-tool-share'
+import { toolShareConfig } from '@/composables/share-config'
 
 const TOOL_ID = 'image-compressor'
-useToolShare(TOOL_ID)
+const share = toolShareConfig(TOOL_ID)
+onShareAppMessage(share.message)
+onShareTimeline(share.timeline)
 const history = useHistoryStore()
 
 const original = ref<ChosenImage | null>(null)
@@ -46,6 +49,12 @@ async function pick() {
   try {
     original.value = await chooseImage()
     compressed.value = null
+    const safe = await checkImageSafe(original.value.path)
+    if (!safe) {
+      original.value = null
+      uni.showToast({ title: '图片含违规信息，无法处理', icon: 'none' })
+      return
+    }
     await runCompress()
   }
   catch (e: any) {

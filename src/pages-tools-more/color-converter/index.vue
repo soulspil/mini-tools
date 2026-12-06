@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { onLoad, onReady } from '@dcloudio/uni-app'
+import { onLoad, onReady, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { hsvToRgb, parseHex, rgbToHex, rgbToHsl, rgbToHsv, type HSV, type RGB } from '@/core/color/color'
 import { useHistoryStore } from '@/stores/history'
 import { useDebounceFn } from '@/composables/use-debounce'
-import { useToolShare } from '@/composables/use-tool-share'
+import { toolShareConfig } from '@/composables/share-config'
 
 const TOOL_ID = 'color-converter'
-useToolShare(TOOL_ID)
+const share = toolShareConfig(TOOL_ID)
+onShareAppMessage(share.message)
+onShareTimeline(share.timeline)
 const history = useHistoryStore()
 
 const rgb = ref<RGB>({ r: 33, g: 181, b: 115 })
