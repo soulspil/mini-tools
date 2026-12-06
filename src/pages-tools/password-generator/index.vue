@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { createToken } from '@/core/password/generator'
 import { createSecureRng } from '@/core/shared/random'
 import { getRandomBytes } from '@/adapters/random'
 import { useHistoryStore } from '@/stores/history'
 import { useDebounceFn } from '@/composables/use-debounce'
 import { usePremiumQuota } from '@/composables/use-premium-quota'
-import { useToolShare } from '@/composables/use-tool-share'
+import { toolShareConfig } from '@/composables/share-config'
 
 const TOOL_ID = 'password-generator'
-useToolShare(TOOL_ID)
+const share = toolShareConfig(TOOL_ID)
+onShareAppMessage(share.message)
+onShareTimeline(share.timeline)
 const history = useHistoryStore()
 
 const length = ref(16)

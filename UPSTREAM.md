@@ -54,7 +54,7 @@
 | src/core/units/ | 长度/重量/面积/速度/数据单位换算 | 已实现，单测绿 |
 | src/core/color/ | HEX/RGB/HSL 互转 | 已实现，单测绿 |
 | src/core/text/diff.ts | LCS 行级文本对比 | 已实现，单测绿 |
-| src/core/text/base64.ts | 手工 UTF-8 Base64 编解码 | 已实现，单测绿 |
 | src/core/image/ + src/adapters/image.ts | 图片压缩（目标尺寸/字节格式化纯逻辑 + 平台压缩适配） | 已实现，单测绿；MP 用 wx.compressImage，H5 用 canvas |
-
+| src/core/image/format.ts + adapters convertImageFormat | 图片格式转换 JPG↔PNG（限边 + OffscreenCanvas 导出） | 已实现，单测绿；PNG→JPG 白底 |
+| src/core/doc/ + cloudfunctions/docConvert | 文档格式转换 MD/HTML/DOCX/PDF（云函数 HTML 中枢） | 已实现；PDF≤2MB、文本层提取、输出重排；需部署 docConvert（超时 60s） |
 二期页面位于分包 `pages-tools-more`，复用一期三层架构与组件（tool-page/result-row/copy-button）。

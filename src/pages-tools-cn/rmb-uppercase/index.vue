@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { rmbToUppercase } from '@/core/rmb/uppercase'
 import { useHistoryStore } from '@/stores/history'
 import { useDebounceFn } from '@/composables/use-debounce'
-import { useToolShare } from '@/composables/use-tool-share'
+import { toolShareConfig } from '@/composables/share-config'
 
 const TOOL_ID = 'rmb-uppercase'
-useToolShare(TOOL_ID)
+const share = toolShareConfig(TOOL_ID)
+onShareAppMessage(share.message)
+onShareTimeline(share.timeline)
 const history = useHistoryStore()
 
 const amount = ref('')

@@ -115,15 +115,21 @@
           }
         },
         {
-          "path": "base64/index",
-          "style": {
-            "navigationBarTitleText": "Base64 编解码"
-          }
-        },
-        {
           "path": "image-compressor/index",
           "style": {
             "navigationBarTitleText": "图片压缩"
+          }
+        },
+        {
+          "path": "image-format/index",
+          "style": {
+            "navigationBarTitleText": "图片格式转换"
+          }
+        },
+        {
+          "path": "doc-convert/index",
+          "style": {
+            "navigationBarTitleText": "文档格式转换"
           }
         }
       ]

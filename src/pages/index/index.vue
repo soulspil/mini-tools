@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { onShow } from '@dcloudio/uni-app'
+import { onShow, onShareAppMessage, onShareTimeline } from '@dcloudio/uni-app'
 import { getTool, searchTools, type ToolMeta } from '@/tools-registry'
 import { useHistoryStore } from '@/stores/history'
 import { useFavoritesStore } from '@/stores/favorites'
 import { maybeShowInterstitial } from '@/adapters/ad'
+import { homeShareConfig } from '@/composables/share-config'
+
+const share = homeShareConfig()
+onShareAppMessage(share.message)
+onShareTimeline(share.timeline)
 
 const query = ref('')
 const history = useHistoryStore()
@@ -43,7 +48,7 @@ onShow(() => {
       <image class="brand-logo" src="/static/logo.png" mode="aspectFit" />
       <view>
         <view class="brand-name">随手口袋工具</view>
-        <view class="brand-slogan">纯本地计算 · 数据不出手机</view>
+        <view class="brand-slogan">本地计算 · 无需登录 · 免费即用</view>
       </view>
     </view>
 
