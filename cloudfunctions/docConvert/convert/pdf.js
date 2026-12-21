@@ -1,6 +1,9 @@
 const PDFDocument = require('pdfkit')
+const path = require('path')
 
 const MAX_PAGES = 80
+/** Bundled GB2312-coverage font: pdfkit's default Helvetica cannot encode CJK. */
+const PDF_FONT = path.join(__dirname, '../fonts/NotoSansSC-Regular.ttf')
 
 /**
  * WeChat CF is Node 16: several Web/Node17+ APIs are missing as *lexical* globals.
@@ -98,7 +101,7 @@ function ensureWebStreams() {
   catch { /* WeChat CF / older Node may lack stream/web */ }
   try {
     // Pure-JS fallback for environments without stream/web.
-    apply(require('web-streams-polyfill/ponyfill'))
+    apply(require('web-streams-polyfill'))
   }
   catch { /* ignore */ }
 }
@@ -188,7 +191,6 @@ async function loadGetDocument() {
     throw new Error('ReadableStream unavailable after polyfill')
   }
   const fs = require('fs')
-  const path = require('path')
   const { pathToFileURL } = require('url')
   // Prefer pre-patched vendor (bare web globals rewritten to globalThis.*).
   const vendor = path.join(__dirname, '../vendor/pdfjs-patched.mjs')
@@ -305,7 +307,7 @@ function htmlToPdf(html) {
     doc.on('data', chunk => chunks.push(chunk))
     doc.on('end', () => resolve(Buffer.concat(chunks)))
     doc.on('error', reject)
-    doc.fontSize(12)
+    doc.font(PDF_FONT).fontSize(12)
     if (text) {
       doc.text(text, { align: 'left', lineGap: 4 })
     }
